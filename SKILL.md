@@ -1,9 +1,9 @@
 ---
-name: jiakuan-ziyou
+name: free-home-line
 description: 家宽自由：0 预算真家宽出口打法——URnetwork 住宅出口四门筛选/四档纯净标准/绑定/巡逻自愈 + PaaS 中转入口层 + 机房兜底竞速，一份订阅三组分流。Use on: 家宽自由, 家宽出口, 住宅IP, URnetwork, 出口筛选, 免费节点, 中转入口, 节点巡逻, residential exit, free cloud nodes.
 ---
 
-# 家宽自由（jiakuan-ziyou）
+# 家宽自由（free-home-line）
 
 0 预算运营一支跨洲节点舰队。三层结构：**住宅出口层**（核心，真家宽）→ **中转入口层**（把住宅出口接成稳定入口）→ **机房舰队层**（外围，备用与轮换储备）。交付标准只有一个：订阅导入客户端、手机实测能刷出网页。候选名单、注册成功、机器开出来，都不算成果。
 

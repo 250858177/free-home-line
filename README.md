@@ -1,4 +1,4 @@
-# 家宽自由 · jiakuan-ziyou
+# 家宽自由 · free-home-line
 
 > 原作者：[@Jonnyhlkw](https://x.com/Jonnyhlkw)（X）
 
@@ -96,7 +96,7 @@ references/
 
 ## English summary
 
-jiakuan-ziyou (家宽自由, "residential-line freedom") is a zero-budget playbook for turning real residential exits into a subscription you actually use: screened home-broadband exits (four independent IP-reputation gates, tiered purity standards that never drop to fill a slot) as the core, a free-PaaS VLESS-over-WebSocket relay-entry layer with hot-reloadable config, and datacenter nodes only as a speed fallback — never for accounts. One subscription splits traffic three ways (speed-first racing, account traffic pinned to clean residential lines, every line listed for manual pick), with patrols that detect dead exits, re-screen, and rebind without human babysitting. Honest limits: volunteer exits die, free tiers sleep — the guarantee is fast detection and recovery, never permanence.
+free-home-line (家宽自由, "residential-line freedom") is a zero-budget playbook for turning real residential exits into a subscription you actually use: screened home-broadband exits (four independent IP-reputation gates, tiered purity standards that never drop to fill a slot) as the core, a free-PaaS VLESS-over-WebSocket relay-entry layer with hot-reloadable config, and datacenter nodes only as a speed fallback — never for accounts. One subscription splits traffic three ways (speed-first racing, account traffic pinned to clean residential lines, every line listed for manual pick), with patrols that detect dead exits, re-screen, and rebind without human babysitting. Honest limits: volunteer exits die, free tiers sleep — the guarantee is fast detection and recovery, never permanence.
 
 ## 致谢
 
