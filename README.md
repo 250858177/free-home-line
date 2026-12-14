@@ -102,6 +102,8 @@ free-home-line (家宽自由, "residential-line freedom") is a zero-budget playb
 
 免费云平台运营方法论（情报收集、筛选尺子、验收、哨兵保活、轮换制、纸面禁令与真执法的区分）源自 [@404jsh](https://x.com/404jsh) 的公开文章，在此致谢。本仓库在其方法上合并了住宅出口筛选、订阅分流与巡逻自愈的实测经验。
 
+住宅出口来自 [URnetwork](https://ur.io) 的免费档与全球志愿者共享的家庭宽带，抽卡与钉住出口的入门路线参考了 @auauo_0 的 URnetwork 抽卡教程，在此一并致谢。
+
 ## License
 
 MIT
