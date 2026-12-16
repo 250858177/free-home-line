@@ -398,6 +398,27 @@ def speed_test(proxy_host, http_port, auth_token):
         pass
     return {"latency_ms": lat, "download_mbps": mbps}
 
+def tier_rank(fraud):
+    """IPPure fraud score -> tier rank (lower is cleaner). None = unmeasured."""
+    if fraud is None:
+        return None
+    for rank, cap in enumerate((10, 20, 35, 50)):  # 珍藏/合格/扩容/超低端
+        if fraud <= cap:
+            return rank
+    return 4
+
+def downgrade_blocked(inc_fraud, cand_fraud, incumbent_gone=False):
+    """防降级换绑: a 珍藏/合格 incumbent (rank <= 1) is never displaced by a
+    lower-tier candidate; same/higher tier may replace; a gone incumbent or
+    an 扩容/超低端 incumbent may be replaced by any tier. Unmeasured scores
+    never block (measurement failure must not reject a candidate)."""
+    if incumbent_gone:
+        return False
+    inc, cand = tier_rank(inc_fraud), tier_rank(cand_fraud)
+    if inc is None or cand is None or inc > 1:
+        return False
+    return cand > inc
+
 def finalize():
     with open(RESULTS) as f:
         results = json.load(f)
@@ -411,7 +432,15 @@ def finalize():
                 p0.get("risk_pct", 99), shared_ok, -(r.get("est_bps") or 0))
     cands.sort(key=rank)
     cleanup_proxies()
+    incumbent = (load_creds().get("winner") or {}).get("ippure") or {}
+    inc_fraud = incumbent.get("fraud_score")
     for cand in cands:
+        if downgrade_blocked(inc_fraud, (cand.get("ippure") or {}).get("fraud_score")):
+            log("downgrade_blocked", pid=cand["provider_client_id"],
+                incumbent_fraud=inc_fraud,
+                candidate_fraud=(cand.get("ippure") or {}).get("fraud_score"),
+                note="珍藏/合格现役不被低档顶掉; 现役已掉线请先清掉 creds 里的 winner 再 finalize")
+            continue
         pid = cand["provider_client_id"]
         r = create_proxy(pid)
         if r.get("error") or not r.get("client_id"):
