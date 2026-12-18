@@ -287,7 +287,7 @@ function fetchConfig(url, redirectsLeft) {
   req.setTimeout(15000, () => { req.destroy(); fail('request timeout'); });
   req.on('error', (e) => fail(`network error: ${e.message}`));
 }
-if (CONFIG_JSON) { try { if(!applyConfig(JSON.parse(CONFIG_JSON))) console.error('CONFIG_JSON has no usable lines'); } catch(e){ console.error('CONFIG_JSON parse error'); } } else { fetchConfig(); }
+
 
 const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
@@ -639,4 +639,5 @@ if (SELFPROBE_MS > 0) {
   setTimeout(selfProbeOnce, Math.min(SELFPROBE_MS, 5000));
 }
 
+if (CONFIG_JSON) { try { if(!applyConfig(JSON.parse(CONFIG_JSON))) console.error('CONFIG_JSON has no usable lines'); } catch(e){ console.error('CONFIG_JSON parse error'); } } else { fetchConfig(); }
 server.listen(PORT, '0.0.0.0', () => console.log('listening on', PORT));
