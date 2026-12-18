@@ -62,6 +62,7 @@ const { WebSocketServer } = require('ws');
 
 const PORT = process.env.PORT || 3000;
 const CONFIG_URL = process.env.CONFIG_URL || '';
+const CONFIG_JSON = process.env.CONFIG_JSON || '';
 // Mirror token gate (2026-12-12): sent as x-config-token when fetching
 // the line config. Unset = no header (transition-compatible with the
 // mirror's tolerant mode). The header is only sent to the CONFIG_URL
@@ -219,6 +220,21 @@ function fetchFailed(reason) {
   scheduleFetch(fetchFailures < 3 ? 30 * 1000 : 5 * 60 * 1000);
 }
 
+function applyConfig(cfg) {
+  const next = {};
+  for (const [id, l] of Object.entries(cfg.lines || {})) {
+    const uuidBuf = uuidBytes(l.uuid);
+    if (uuidBuf && l.path && l.ur_host && l.ur_port) {
+      next[l.path] = { uuidBuf, ur_host: l.ur_host, ur_port: l.ur_port, id };
+    }
+  }
+  if (!Object.keys(next).length) return false;
+  LINES = next;
+  console.log('config loaded:', Object.keys(cfg.lines).join(','));
+  warmSyncPools();
+  return true;
+}
+
 function fetchConfig(url, redirectsLeft) {
   if (!CONFIG_URL) return;
   const target = url || CONFIG_URL;
@@ -256,20 +272,9 @@ function fetchConfig(url, redirectsLeft) {
         return fail(`status ${status} body: ${body.slice(0, 80)}`);
       }
       try {
-        const cfg = JSON.parse(body);
-        const next = {};
-        for (const [id, l] of Object.entries(cfg.lines || {})) {
-          const ub = uuidBytes(l.uuid);
-          if (ub && l.path && l.ur_host && l.ur_port) {
-            next[l.path] = { uuidBuf: ub, ur_host: l.ur_host, ur_port: l.ur_port, id };
-          }
-        }
-        if (Object.keys(next).length) {
+        if (applyConfig(JSON.parse(body))) {
           settled = true;
-          LINES = next;
           fetchFailures = 0;
-          console.log('config loaded:', Object.keys(next).join(','));
-          warmSyncPools();
           scheduleFetch(5 * 60 * 1000);
         } else {
           fail(`status ${status} but no usable lines, body: ${body.slice(0, 80)}`);
@@ -282,7 +287,7 @@ function fetchConfig(url, redirectsLeft) {
   req.setTimeout(15000, () => { req.destroy(); fail('request timeout'); });
   req.on('error', (e) => fail(`network error: ${e.message}`));
 }
-fetchConfig();
+if (CONFIG_JSON) { try { if(!applyConfig(JSON.parse(CONFIG_JSON))) console.error('CONFIG_JSON has no usable lines'); } catch(e){ console.error('CONFIG_JSON parse error'); } } else { fetchConfig(); }
 
 const server = http.createServer((req, res) => {
   res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
